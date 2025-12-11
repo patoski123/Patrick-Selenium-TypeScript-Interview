@@ -52,7 +52,7 @@ export class ProductsPage {
   private async getPriceForItem(item: WebElement): Promise<number> {
     const priceElement = await item.findElement(this.itemPrice);
     const priceText = await priceElement.getText();
-    // Remove non-numeric except dot
+    // Remove non-numeric except dot.
     return parseFloat(priceText.replace(/[^0-9.]/g, ''));
   }
 
