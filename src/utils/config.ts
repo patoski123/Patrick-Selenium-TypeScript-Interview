@@ -1,8 +1,14 @@
+// src/utils/config.ts
+
 // Load environment variables from .env file FIRST
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
+
 dotenv.config();
 
+export type BrowserName = "chrome" | "firefox" | "edge" | "safari";
+
 export interface BrowserConfig {
+  name: BrowserName;
   headless: boolean;
   windowSize: {
     width: number;
@@ -26,46 +32,66 @@ export interface Config {
   browser: BrowserConfig;
 }
 
-// Check environment variable with proper string comparison
+// Normalise HEADLESS env var
 const isHeadless = (): boolean => {
   const headlessEnv = process.env.HEADLESS?.toLowerCase();
-  
-  if (headlessEnv === 'false' || headlessEnv === '0' || headlessEnv === 'no') {
+
+  if (headlessEnv === "false" || headlessEnv === "0" || headlessEnv === "no") {
     return false;
   }
-  
-  if (headlessEnv === 'true' || headlessEnv === '1' || headlessEnv === 'yes') {
+
+  if (headlessEnv === "true" || headlessEnv === "1" || headlessEnv === "yes") {
     return true;
   }
-  
+
   // Default: headless mode (for CI/CD)
   return true;
 };
 
-export const config: Config = {
-  baseUrl: process.env.BASE_URL || 'https://www.saucedemo.com/',
-  timeout: {
-    implicit: Number(process.env.IMPLICIT_WAIT) || 10000,
-    explicit: Number(process.env.EXPLICIT_WAIT) || 30000,
-    pageLoad: Number(process.env.PAGE_LOAD_TIMEOUT) || 30000
-  },
-  credentials: {
-    standardUser: {
-      username: process.env.TEST_USERNAME || 'standard_user',
-      password: process.env.TEST_PASSWORD || 'secret_sauce'
-    }
-  },
-  browser: {
-    headless: isHeadless(),
-    windowSize: {
-      width: Number(process.env.WINDOW_WIDTH) || 1920,
-      height: Number(process.env.WINDOW_HEIGHT) || 1080
-    }
+// Normalise BROWSER env var to a safe BrowserName
+const resolveBrowserName = (): BrowserName => {
+  const raw = (process.env.BROWSER ?? "chrome").toLowerCase();
+
+  switch (raw) {
+    case "chrome":
+    case "firefox":
+    case "edge":
+    case "safari":
+      return raw;
+    default:
+      console.warn(`⚠️ Unknown BROWSER "${raw}", falling back to "chrome"`);
+      return "chrome";
   }
 };
 
+export const config: Config = {
+  baseUrl: process.env.BASE_URL ?? "https://www.saucedemo.com/",
+  timeout: {
+    implicit: Number(process.env.IMPLICIT_WAIT ?? 10000),
+    explicit: Number(process.env.EXPLICIT_WAIT ?? 30000),
+    pageLoad: Number(process.env.PAGE_LOAD_TIMEOUT ?? 30000),
+  },
+  credentials: {
+    standardUser: {
+      username: process.env.TEST_USERNAME ?? "standard_user",
+      password: process.env.TEST_PASSWORD ?? "secret_sauce",
+    },
+  },
+  browser: {
+    name: resolveBrowserName(),
+    headless: isHeadless(),
+    windowSize: {
+      width: Number(process.env.WINDOW_WIDTH ?? 1920),
+      height: Number(process.env.WINDOW_HEIGHT ?? 1080),
+    },
+  },
+};
+
 // Log configuration on startup (helpful for debugging)
-console.log('📋 Test Configuration:');
-console.log(`   Base URL: ${config.baseUrl}`);
-console.log(`   Headless: ${config.browser.headless}`);
-console.log(`   Window Size: ${config.browser.windowSize.width}x${config.browser.windowSize.height}`);
+console.log("📋 Test Configuration:");
+console.log(`   Base URL:     ${config.baseUrl}`);
+console.log(`   Browser:      ${config.browser.name}`);
+console.log(`   Headless:     ${config.browser.headless}`);
+console.log(
+  `   Window Size:  ${config.browser.windowSize.width}x${config.browser.windowSize.height}`,
+);
