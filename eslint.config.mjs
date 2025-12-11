@@ -127,7 +127,8 @@ export default tseslint.config(
         files: ['**/step-definitions/**/*.ts', '**/*.spec.ts', '**/*.test.ts'],
         rules: {
             '@typescript-eslint/no-explicit-any': 'off',
-            'no-console': 'off'
+            'no-console': 'off',
+            '@typescript-eslint/no-unused-expressions': 'off'
         }
     }
 );

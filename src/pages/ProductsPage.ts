@@ -1,6 +1,10 @@
-import { By, until } from "selenium-webdriver";
+// src/pages/ProductsPage.ts
+import { By } from "selenium-webdriver";
+
+import { BasePage } from "./BasePage";
 
 import type { WebDriver, WebElement } from "selenium-webdriver";
+
 
 export type PricePosition =
   | "lowest"
@@ -9,43 +13,38 @@ export type PricePosition =
   | "highest"
   | number;
 
-export class ProductsPage {
-  private driver: WebDriver;
-
-  private inventoryContainer = By.className("inventory_container");
-  private inventoryItems = By.className("inventory_item");
-  private itemPrice = By.className("inventory_item_price");
-  private addToCartButton = By.css('button[data-test^="add-to-cart"]');
-  private shoppingCartBadge = By.className("shopping_cart_badge");
-  private itemName = By.className("inventory_item_name");
-  private itemImageFleece = By.css(
+export class ProductsPage extends BasePage {
+  // Locators
+  private readonly inventoryContainer = By.className("inventory_container");
+  private readonly inventoryItems = By.className("inventory_item");
+  private readonly itemPrice = By.className("inventory_item_price");
+  private readonly addToCartButton = By.css('button[data-test^="add-to-cart"]');
+  private readonly shoppingCartBadge = By.className("shopping_cart_badge");
+  private readonly itemName = By.className("inventory_item_name");
+  private readonly itemImageFleece = By.css(
     '[data-test="inventory-item-sauce-labs-fleece-jacket-img"]',
   );
-  private removeButton = By.css('[data-test="remove"]');
-  private shoppingCartLink = By.css('[data-test="shopping-cart-link"]');
+  private readonly removeButton = By.css('[data-test="remove"]');
+  private readonly shoppingCartLink = By.css(
+    '[data-test="shopping-cart-link"]',
+  );
 
   // Selected item name (SharedState equivalent)
   private selectedItemName?: string;
 
   constructor(driver: WebDriver) {
-    this.driver = driver;
+    super(driver);
   }
 
   async waitForPageLoad(): Promise<void> {
-    await this.driver.wait(
-      until.elementLocated(this.inventoryContainer),
-      10000,
-    );
+    await this.waits.waitForLocated(this.inventoryContainer, 10000);
   }
 
   async isOnProductsPage(): Promise<boolean> {
     try {
-      await this.driver.wait(
-        until.elementLocated(this.inventoryContainer),
-        10000,
-      );
+      await this.waitForPageLoad();
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -60,7 +59,6 @@ export class ProductsPage {
   private async getPriceForItem(item: WebElement): Promise<number> {
     const priceElement = await item.findElement(this.itemPrice);
     const priceText = await priceElement.getText();
-    // Remove non-numeric except dot
     return parseFloat(priceText.replace(/[^0-9.]/g, ""));
   }
 
@@ -79,30 +77,8 @@ export class ProductsPage {
     return map[position.toLowerCase()];
   }
 
-  private async clickElement(element: WebElement): Promise<void> {
-    try {
-      // First try normal WebDriver click
-      await element.click();
-    } catch (err) {
-      // Fallback: scroll into view and click via JS (helps Safari a lot)
-      await this.driver.executeScript(
-        'arguments[0].scrollIntoView({block: "center", inline: "center"});',
-        element,
-      );
-      await this.driver.sleep(200);
-      await this.driver.executeScript("arguments[0].click();", element);
-    }
-  }
-
   // ========= Cypress-equivalent behaviour =========
 
-  /**
-   * Equivalent to: cy.addItemByPrice(position)
-   * - Sorts items by price
-   * - Chooses index based on position ("highest", "lowest", etc.)
-   * - Stores the item name (SharedState equivalent)
-   * - Clicks the item image to go to the detail page
-   */
   async selectItemByPrice(position: PricePosition = "highest"): Promise<void> {
     const items = await this.getInventoryItems();
 
@@ -117,7 +93,6 @@ export class ProductsPage {
       pricedItems.push({ element: item, price });
     }
 
-    // Sort ascending
     pricedItems.sort((a, b) => a.price - b.price);
 
     const index = this.resolveIndex(position, pricedItems.length);
@@ -130,57 +105,43 @@ export class ProductsPage {
 
     const selected = pricedItems[index].element;
 
-    // Store selected item name (like SharedState.set('selectedItemName'))
+    // Store selected item name
     const nameElement = await selected.findElement(this.itemName);
     this.selectedItemName = (await nameElement.getText()).trim();
     console.log(
       `Selected item by price (${position}): ${this.selectedItemName}`,
     );
 
-    // Click image to open detail page
     const image = await selected.findElement(this.itemImageFleece);
-    await this.clickElement(image);
-
-    // Wait for "add to cart" button on the page
-    await this.driver.wait(until.elementLocated(this.addToCartButton), 5000);
+    await this.actions.clickElement(image, true);
+    await this.waits.waitForLocated(this.addToCartButton, 5000);
   }
 
   async addSelectedItemToCart(): Promise<void> {
-    const addButton = await this.driver.findElement(this.addToCartButton);
-    await this.clickElement(addButton);
-    await this.driver.wait(until.elementLocated(this.removeButton), 5000);
+    const addButton = await this.waits.waitForLocated(this.addToCartButton);
+    await this.actions.clickElement(addButton, true);
+    await this.waits.waitForLocated(this.removeButton, 5000);
   }
 
   async openCart(): Promise<void> {
-    const cartLink = await this.driver.findElement(this.shoppingCartLink);
-    await this.clickElement(cartLink);
+    const cartLink = await this.waits.waitForLocated(this.shoppingCartLink);
+    await this.actions.clickElement(cartLink, true);
   }
 
-  /**
-   * Getter so steps / CustomWorld can read the selected name
-   * and store it in shared state if needed.
-   */
   getSelectedItemName(): string | undefined {
     return this.selectedItemName;
   }
 
-  /**
-   * Assert a specific item name is present in the cart.
-   * Useful when the name comes from CustomWorld state.
-   */
   async assertItemInCart(itemName: string): Promise<void> {
     const locator = By.xpath(
       `//*[@data-test="inventory-item-name" and normalize-space(text())="${itemName}"]`,
     );
 
-    const item = await this.driver.wait(until.elementLocated(locator), 60000);
-    await this.driver.wait(until.elementIsVisible(item), 5000);
+    const item = await this.waits.waitForLocated(locator, 60000);
+    await this.waits.waitForVisibleElement(item, 5000);
     console.log(`Found item in cart: ${itemName}`);
   }
 
-  /**
-   * Backwards-compatible: uses the stored selectedItemName.
-   */
   async assertSelectedItemInCart(): Promise<void> {
     if (!this.selectedItemName) {
       throw new Error("No selected item stored to assert in cart");
@@ -188,7 +149,7 @@ export class ProductsPage {
     await this.assertItemInCart(this.selectedItemName);
   }
 
-  // ========= Existing helpers (kept, still usable) =========
+  // ========= Existing helpers (legacy scenario) =========
 
   async findHighestPriceItem(): Promise<WebElement> {
     await this.waitForPageLoad();
@@ -225,8 +186,8 @@ export class ProductsPage {
     try {
       const badge = await this.driver.findElement(this.shoppingCartBadge);
       const count = await badge.getText();
-      return parseInt(count, 10);
-    } catch (error) {
+      return Number.parseInt(count, 10);
+    } catch {
       return 0;
     }
   }
