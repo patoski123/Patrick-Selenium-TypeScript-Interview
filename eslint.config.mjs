@@ -1,8 +1,14 @@
 // eslint.config.mjs
+import path from 'node:path';
+
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 import importPlugin from 'eslint-plugin-import';
+
+const tsconfigRootDir = path.dirname(
+    new URL('./tsconfig.json', import.meta.url).pathname
+);
 
 export default tseslint.config(
     // Base JS rules
@@ -33,8 +39,7 @@ export default tseslint.config(
         languageOptions: {
             parserOptions: {
                 project: './tsconfig.json',
-                // Safe way to set tsconfig root in flat config
-                tsconfigRootDir: new URL('.', import.meta.url)
+                tsconfigRootDir
             }
         },
         plugins: {

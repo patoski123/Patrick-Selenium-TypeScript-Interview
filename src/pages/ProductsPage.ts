@@ -1,23 +1,25 @@
-import { By, until, WebDriver, WebElement } from 'selenium-webdriver';
+import { By, until } from "selenium-webdriver";
+
+import type { WebDriver, WebElement } from "selenium-webdriver";
 
 export type PricePosition =
-    | 'lowest'
-    | 'second-lowest'
-    | 'second-highest'
-    | 'highest'
-    | number;
+  | "lowest"
+  | "second-lowest"
+  | "second-highest"
+  | "highest"
+  | number;
 
 export class ProductsPage {
   private driver: WebDriver;
 
-  private inventoryContainer = By.className('inventory_container');
-  private inventoryItems = By.className('inventory_item');
-  private itemPrice = By.className('inventory_item_price');
+  private inventoryContainer = By.className("inventory_container");
+  private inventoryItems = By.className("inventory_item");
+  private itemPrice = By.className("inventory_item_price");
   private addToCartButton = By.css('button[data-test^="add-to-cart"]');
-  private shoppingCartBadge = By.className('shopping_cart_badge');
-  private itemName = By.className('inventory_item_name');
+  private shoppingCartBadge = By.className("shopping_cart_badge");
+  private itemName = By.className("inventory_item_name");
   private itemImageFleece = By.css(
-      '[data-test="inventory-item-sauce-labs-fleece-jacket-img"]'
+    '[data-test="inventory-item-sauce-labs-fleece-jacket-img"]',
   );
   private removeButton = By.css('[data-test="remove"]');
   private shoppingCartLink = By.css('[data-test="shopping-cart-link"]');
@@ -30,12 +32,18 @@ export class ProductsPage {
   }
 
   async waitForPageLoad(): Promise<void> {
-    await this.driver.wait(until.elementLocated(this.inventoryContainer), 10000);
+    await this.driver.wait(
+      until.elementLocated(this.inventoryContainer),
+      10000,
+    );
   }
 
   async isOnProductsPage(): Promise<boolean> {
     try {
-      await this.driver.wait(until.elementLocated(this.inventoryContainer), 10000);
+      await this.driver.wait(
+        until.elementLocated(this.inventoryContainer),
+        10000,
+      );
       return true;
     } catch (error) {
       return false;
@@ -52,20 +60,20 @@ export class ProductsPage {
   private async getPriceForItem(item: WebElement): Promise<number> {
     const priceElement = await item.findElement(this.itemPrice);
     const priceText = await priceElement.getText();
-    // Remove non-numeric except dot.
-    return parseFloat(priceText.replace(/[^0-9.]/g, ''));
+    // Remove non-numeric except dot
+    return parseFloat(priceText.replace(/[^0-9.]/g, ""));
   }
 
   private resolveIndex(position: PricePosition, length: number): number {
-    if (typeof position === 'number') {
+    if (typeof position === "number") {
       return position > 0 ? position - 1 : length + position;
     }
 
     const map: Record<string, number> = {
       lowest: 0,
-      'second-lowest': 1,
-      'second-highest': length - 2,
-      highest: length - 1
+      "second-lowest": 1,
+      "second-highest": length - 2,
+      highest: length - 1,
     };
 
     return map[position.toLowerCase()];
@@ -78,14 +86,13 @@ export class ProductsPage {
     } catch (err) {
       // Fallback: scroll into view and click via JS (helps Safari a lot)
       await this.driver.executeScript(
-          'arguments[0].scrollIntoView({block: "center", inline: "center"});',
-          element
+        'arguments[0].scrollIntoView({block: "center", inline: "center"});',
+        element,
       );
       await this.driver.sleep(200);
-      await this.driver.executeScript('arguments[0].click();', element);
+      await this.driver.executeScript("arguments[0].click();", element);
     }
   }
-
 
   // ========= Cypress-equivalent behaviour =========
 
@@ -96,11 +103,11 @@ export class ProductsPage {
    * - Stores the item name (SharedState equivalent)
    * - Clicks the item image to go to the detail page
    */
-  async selectItemByPrice(position: PricePosition = 'highest'): Promise<void> {
+  async selectItemByPrice(position: PricePosition = "highest"): Promise<void> {
     const items = await this.getInventoryItems();
 
     if (!items.length) {
-      throw new Error('No items found on the page');
+      throw new Error("No items found on the page");
     }
 
     const pricedItems: { element: WebElement; price: number }[] = [];
@@ -117,7 +124,7 @@ export class ProductsPage {
 
     if (index < 0 || index >= pricedItems.length) {
       throw new Error(
-          `Position ${position} is out of bounds. Only ${pricedItems.length} items available.`
+        `Position ${position} is out of bounds. Only ${pricedItems.length} items available.`,
       );
     }
 
@@ -126,7 +133,9 @@ export class ProductsPage {
     // Store selected item name (like SharedState.set('selectedItemName'))
     const nameElement = await selected.findElement(this.itemName);
     this.selectedItemName = (await nameElement.getText()).trim();
-    console.log(`Selected item by price (${position}): ${this.selectedItemName}`);
+    console.log(
+      `Selected item by price (${position}): ${this.selectedItemName}`,
+    );
 
     // Click image to open detail page
     const image = await selected.findElement(this.itemImageFleece);
@@ -161,7 +170,7 @@ export class ProductsPage {
    */
   async assertItemInCart(itemName: string): Promise<void> {
     const locator = By.xpath(
-        `//*[@data-test="inventory-item-name" and normalize-space(text())="${itemName}"]`
+      `//*[@data-test="inventory-item-name" and normalize-space(text())="${itemName}"]`,
     );
 
     const item = await this.driver.wait(until.elementLocated(locator), 60000);
@@ -174,7 +183,7 @@ export class ProductsPage {
    */
   async assertSelectedItemInCart(): Promise<void> {
     if (!this.selectedItemName) {
-      throw new Error('No selected item stored to assert in cart');
+      throw new Error("No selected item stored to assert in cart");
     }
     await this.assertItemInCart(this.selectedItemName);
   }
@@ -191,7 +200,7 @@ export class ProductsPage {
     for (const item of items) {
       const priceElement = await item.findElement(this.itemPrice);
       const priceText = await priceElement.getText();
-      const price = parseFloat(priceText.replace('$', ''));
+      const price = parseFloat(priceText.replace("$", ""));
 
       if (price > highestPrice) {
         highestPrice = price;
@@ -200,7 +209,7 @@ export class ProductsPage {
     }
 
     if (!highestPriceItem) {
-      throw new Error('No items found on the page');
+      throw new Error("No items found on the page");
     }
 
     console.log(`Highest price found (legacy helper): $${highestPrice}`);
