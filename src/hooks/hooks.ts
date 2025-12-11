@@ -2,12 +2,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { After, Before, Status } from '@cucumber/cucumber';
+import { After, Before, Status, setDefaultTimeout } from '@cucumber/cucumber';
 
 import { WebDriverManager } from '../utils/WebDriverManager';
 
 import type { CustomWorld } from '../world/custom-world';
 
+setDefaultTimeout(30_000); // GLOBAL for the entire framework
 Before(async function (this: CustomWorld) {
   await this.initDriver();
 });

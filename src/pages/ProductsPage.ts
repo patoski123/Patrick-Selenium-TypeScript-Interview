@@ -8,7 +8,6 @@ import type { WebDriver, WebElement } from 'selenium-webdriver';
 export type PricePosition = 'lowest' | 'second-lowest' | 'second-highest' | 'highest' | number;
 
 export class ProductsPage extends BasePage {
-  // Locators
   private readonly inventoryContainer = By.className('inventory_container');
   private readonly inventoryItems = By.className('inventory_item');
   private readonly itemPrice = By.className('inventory_item_price');
@@ -18,9 +17,6 @@ export class ProductsPage extends BasePage {
   private readonly itemImageFleece = By.css('[data-test="inventory-item-sauce-labs-fleece-jacket-img"]');
   private readonly removeButton = By.css('[data-test="remove"]');
   private readonly shoppingCartLink = By.css('[data-test="shopping-cart-link"]');
-
-  // Selected item name (SharedState equivalent)
-  private selectedItemName?: string;
 
   constructor(driver: WebDriver) {
     super(driver);
@@ -38,8 +34,6 @@ export class ProductsPage extends BasePage {
       return false;
     }
   }
-
-  // ========= Generic helpers =========
 
   private async getInventoryItems(): Promise<WebElement[]> {
     await this.waitForPageLoad();
@@ -67,9 +61,7 @@ export class ProductsPage extends BasePage {
     return map[position.toLowerCase()];
   }
 
-  // ========= Cypress-equivalent behaviour =========
-
-  async selectItemByPrice(position: PricePosition = 'highest'): Promise<void> {
+  async selectItemByPrice(position: PricePosition = 'highest'): Promise<string> {
     const items = await this.getInventoryItems();
 
     if (!items.length) {
@@ -95,14 +87,23 @@ export class ProductsPage extends BasePage {
 
     // Store selected item name
     const nameElement = await selected.findElement(this.itemName);
-    this.selectedItemName = (await nameElement.getText()).trim();
-    console.log(`Selected item by price (${position}): ${this.selectedItemName}`);
+    const selectedName = (await nameElement.getText()).trim();
+
+    if (process.env.DEBUG === 'true') {
+      // eslint-disable-next-line no-console
+      console.log(`Selected item by price (${position}): ${selectedName}`);
+    }
 
     const image = await selected.findElement(this.itemImageFleece);
     await this.actions.clickElement(image, true);
     await this.waits.waitForLocated(this.addToCartButton, 5000);
+
+    return selectedName; // Return name to be stored in World storage
   }
 
+  /**
+   * Add the currently displayed item to cart (must be on item detail page)
+   */
   async addSelectedItemToCart(): Promise<void> {
     const addButton = await this.waits.waitForLocated(this.addToCartButton);
     await this.actions.clickElement(addButton, true);
@@ -114,26 +115,20 @@ export class ProductsPage extends BasePage {
     await this.actions.clickElement(cartLink, true);
   }
 
-  getSelectedItemName(): string | undefined {
-    return this.selectedItemName;
-  }
+  async assertItemInCart(itemName: string | undefined): Promise<void> {
+    if (!itemName) {
+      throw new Error('No selected item stored in world state. Cannot verify cart contents');
+    }
 
-  async assertItemInCart(itemName: string): Promise<void> {
     const locator = By.xpath(`//*[@data-test="inventory-item-name" and normalize-space(text())="${itemName}"]`);
-
     const item = await this.waits.waitForLocated(locator, 60000);
     await this.waits.waitForVisibleElement(item, 5000);
-    console.log(`Found item in cart: ${itemName}`);
-  }
 
-  async assertSelectedItemInCart(): Promise<void> {
-    if (!this.selectedItemName) {
-      throw new Error('No selected item stored to assert in cart');
+    if (process.env.DEBUG === 'true') {
+      // eslint-disable-next-line no-console
+      console.log(`Found item in cart: ${itemName}`);
     }
-    await this.assertItemInCart(this.selectedItemName);
   }
-
-  // ========= Existing helpers (legacy scenario) =========
 
   async findHighestPriceItem(): Promise<WebElement> {
     await this.waitForPageLoad();
@@ -157,7 +152,11 @@ export class ProductsPage extends BasePage {
       throw new Error('No items found on the page');
     }
 
-    console.log(`Highest price found (legacy helper): $${highestPrice}`);
+    if (process.env.DEBUG === 'true') {
+      // eslint-disable-next-line no-console
+      console.log(`Highest price found (legacy helper): $${highestPrice}`);
+    }
+
     return highestPriceItem;
   }
 

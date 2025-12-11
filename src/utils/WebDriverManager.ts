@@ -15,7 +15,12 @@ export class WebDriverManager {
   static async getDriver(): Promise<WebDriver> {
     if (!this.driver) {
       const browserName = config.browser.name;
-      console.log(`🌐 Requested browser (from config): ${String(browserName)}`);
+      if (process.env.DEBUG === 'true') {
+        // eslint-disable-next-line no-console
+        console.log(` 🌐 Requested browser (from config):  ${config.browser.name}`);
+        // eslint-disable-next-line no-console
+        console.log(' Running Chrome in HEADED mode (visible browser)');
+      }
 
       switch (browserName) {
         case 'chrome': {
@@ -57,9 +62,15 @@ export class WebDriverManager {
           // Configure headless mode
           if (config.browser.headless) {
             options.addArguments('--headless=new');
-            console.log('🤖 Running Chrome in HEADLESS mode');
+            if (process.env.DEBUG === 'true') {
+              // eslint-disable-next-line no-console
+              console.log('🤖 Running Chrome in HEADLESS mode');
+            }
           } else {
-            console.log('👀 Running Chrome in HEADED mode (visible browser)');
+            if (process.env.DEBUG === 'true') {
+              // eslint-disable-next-line no-console
+              console.log('👀 Running Chrome in HEADED mode (visible browser)');
+            }
           }
 
           // Standard Chrome options for stability
@@ -83,9 +94,15 @@ export class WebDriverManager {
 
           if (config.browser.headless) {
             options.addArguments('-headless');
-            console.log('🤖 Running Firefox in HEADLESS mode');
+            if (process.env.DEBUG === 'true') {
+              // eslint-disable-next-line no-console
+              console.log('🤖 Running Firefox in HEADLESS mode');
+            }
           } else {
-            console.log('👀 Running Firefox in HEADED mode');
+            if (process.env.DEBUG === 'true') {
+              // eslint-disable-next-line no-console
+              console.log('👀 Running Firefox in HEADED mode');
+            }
           }
 
           this.driver = await new Builder().forBrowser(Browser.FIREFOX).setFirefoxOptions(options).build();
@@ -98,9 +115,15 @@ export class WebDriverManager {
           if (config.browser.headless) {
             // Edge (Chromium) supports headless via arg
             options.addArguments('--headless=new');
-            console.log('🤖 Running Edge in HEADLESS mode');
+            if (process.env.DEBUG === 'true') {
+              // eslint-disable-next-line no-console
+              console.log('🤖 Running Edge in HEADLESS mode');
+            }
           } else {
-            console.log('👀 Running Edge in HEADED mode');
+            if (process.env.DEBUG === 'true') {
+              // eslint-disable-next-line no-console
+              console.log('👀 Running Edge in HEADED mode');
+            }
           }
 
           options.addArguments('--disable-gpu');
@@ -112,13 +135,17 @@ export class WebDriverManager {
         }
 
         case 'safari': {
-          console.log('🍏 Running Safari (HEADLESS not supported, ignoring HEADLESS flag)');
+          if (process.env.DEBUG === 'true') {
+            // eslint-disable-next-line no-console
+            console.log('🍏 Running Safari (HEADLESS not supported, ignoring HEADLESS flag)');
+          }
           try {
             this.driver = await new Builder().forBrowser(Browser.SAFARI).build();
           } catch (err: unknown) {
             const message = err instanceof Error ? err.message : String(err);
 
             if (message.includes('Allow remote automation')) {
+              // eslint-disable-next-line no-console
               console.error(
                 '⚠️ Safari WebDriver is not enabled.\n' +
                   'Enable it via Safari → Settings → Advanced → Show Develop menu,\n' +
@@ -131,6 +158,7 @@ export class WebDriverManager {
         }
 
         default: {
+          // eslint-disable-next-line no-console
           console.warn(`⚠️ Unknown browser "${String(browserName)}", falling back to Chrome`);
           const options = new chrome.Options();
           if (config.browser.headless) {

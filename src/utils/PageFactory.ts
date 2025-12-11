@@ -1,5 +1,4 @@
 // src/utils/PageFactory.ts
-
 import { LoginPage } from '../pages/LoginPage';
 import { ProductsPage } from '../pages/ProductsPage';
 
@@ -22,7 +21,6 @@ export class PageFactory {
   }
 
   // Adding a new page:
-  //
   // checkout(): CheckoutPage {
   //   return new CheckoutPage(this.driver);
   // }

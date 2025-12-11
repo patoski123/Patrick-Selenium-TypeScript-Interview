@@ -1,5 +1,4 @@
 // src/utils/config.ts
-
 // Load environment variables from .env file FIRST
 import dotenv from 'dotenv';
 
@@ -59,6 +58,7 @@ const resolveBrowserName = (): BrowserName => {
     case 'safari':
       return raw;
     default:
+      // eslint-disable-next-line no-console
       console.warn(`⚠️ Unknown BROWSER "${raw}", falling back to "chrome"`);
       return 'chrome';
   }
@@ -88,8 +88,15 @@ export const config: Config = {
 };
 
 // Log configuration on startup (helpful for debugging)
-console.log('📋 Test Configuration:');
-console.log(`   Base URL:     ${config.baseUrl}`);
-console.log(`   Browser:      ${config.browser.name}`);
-console.log(`   Headless:     ${config.browser.headless}`);
-console.log(`   Window Size:  ${config.browser.windowSize.width}x${config.browser.windowSize.height}`);
+if (process.env.DEBUG === 'true') {
+  // eslint-disable-next-line no-console
+  console.log('📋 Test Configuration:');
+  // eslint-disable-next-line no-console
+  console.log(`   Base URL:     ${config.baseUrl}`);
+  // eslint-disable-next-line no-console
+  console.log(`   Browser:      ${config.browser.name}`);
+  // eslint-disable-next-line no-console
+  console.log(`   Headless:     ${config.browser.headless}`);
+  // eslint-disable-next-line no-console
+  console.log(`   Window Size:  ${config.browser.windowSize.width}x${config.browser.windowSize.height}`);
+}
