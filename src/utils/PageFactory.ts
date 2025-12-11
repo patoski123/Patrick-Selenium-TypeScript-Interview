@@ -1,9 +1,9 @@
 // src/utils/PageFactory.ts
 
-import { LoginPage } from "../pages/LoginPage";
-import { ProductsPage } from "../pages/ProductsPage";
+import { LoginPage } from '../pages/LoginPage';
+import { ProductsPage } from '../pages/ProductsPage';
 
-import type { WebDriver } from "selenium-webdriver";
+import type { WebDriver } from 'selenium-webdriver';
 // import { CheckoutPage } from '../pages/CheckoutPage'; // when you add it
 
 export class PageFactory {

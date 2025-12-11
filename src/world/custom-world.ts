@@ -1,11 +1,10 @@
-import { World, setWorldConstructor } from "@cucumber/cucumber";
+import { World, setWorldConstructor } from '@cucumber/cucumber';
 
+import { PageFactory } from '../utils/PageFactory';
+import { WebDriverManager } from '../utils/WebDriverManager';
 
-import { PageFactory } from "../utils/PageFactory";
-import { WebDriverManager } from "../utils/WebDriverManager";
-
-import type { IWorldOptions} from "@cucumber/cucumber";
-import type { WebDriver } from "selenium-webdriver";
+import type { IWorldOptions } from '@cucumber/cucumber';
+import type { WebDriver } from 'selenium-webdriver';
 
 export class CustomWorld extends World {
   driver!: WebDriver;

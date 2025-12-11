@@ -1,8 +1,10 @@
-import { WebDriver, By, until, WebElement } from 'selenium-webdriver';
+import { By, until } from 'selenium-webdriver';
+
+import type { WebDriver, WebElement } from 'selenium-webdriver';
 
 export class ProductsPage {
   private driver: WebDriver;
-  
+
   // Locators
   private inventoryContainer = By.className('inventory_container');
   private inventoryItems = By.className('inventory_item');
@@ -29,7 +31,7 @@ export class ProductsPage {
 
   async findHighestPriceItem(): Promise<WebElement> {
     await this.waitForPageLoad();
-    
+
     const items = await this.driver.findElements(this.inventoryItems);
     let highestPrice = 0;
     let highestPriceItem: WebElement | null = null;
@@ -37,10 +39,10 @@ export class ProductsPage {
     for (const item of items) {
       const priceElement = await item.findElement(this.itemPrice);
       const priceText = await priceElement.getText();
-      
+
       // Remove $ and convert to number
       const price = parseFloat(priceText.replace('$', ''));
-      
+
       if (price > highestPrice) {
         highestPrice = price;
         highestPriceItem = item;

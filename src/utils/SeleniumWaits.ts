@@ -1,10 +1,9 @@
 // src/utils/SeleniumWaits.ts
-import { until } from "selenium-webdriver";
+import { until } from 'selenium-webdriver';
 
-import { config } from "./config";
+import { config } from './config';
 
-import type { WebDriver, WebElement , By} from "selenium-webdriver";
-
+import type { WebDriver, WebElement, By } from 'selenium-webdriver';
 
 export class SeleniumWaits {
   private driver: WebDriver;
@@ -16,19 +15,10 @@ export class SeleniumWaits {
   }
 
   async waitForLocated(locator: By, timeoutMs?: number): Promise<WebElement> {
-    return this.driver.wait(
-      until.elementLocated(locator),
-      timeoutMs ?? this.defaultTimeout,
-    );
+    return this.driver.wait(until.elementLocated(locator), timeoutMs ?? this.defaultTimeout);
   }
 
-  async waitForVisibleElement(
-    element: WebElement,
-    timeoutMs?: number,
-  ): Promise<WebElement> {
-    return this.driver.wait(
-      until.elementIsVisible(element),
-      timeoutMs ?? this.defaultTimeout,
-    );
+  async waitForVisibleElement(element: WebElement, timeoutMs?: number): Promise<WebElement> {
+    return this.driver.wait(until.elementIsVisible(element), timeoutMs ?? this.defaultTimeout);
   }
 }

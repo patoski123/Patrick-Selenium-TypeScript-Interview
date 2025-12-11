@@ -3,6 +3,6 @@ module.exports = {
     require: ['dist/**/*.js'],
     format: ['progress', 'html:reports/cucumber-report.html'],
     formatOptions: { snippetInterface: 'async-await' },
-    timeout: 30000
-  }
+    timeout: 30000,
+  },
 };

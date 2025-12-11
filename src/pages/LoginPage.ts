@@ -1,15 +1,14 @@
-import { By } from "selenium-webdriver";
+import { By } from 'selenium-webdriver';
 
-import { BasePage } from "./BasePage";
+import { BasePage } from './BasePage';
 
-import type { WebDriver } from "selenium-webdriver";
-
+import type { WebDriver } from 'selenium-webdriver';
 
 export class LoginPage extends BasePage {
   // Locators
-  private readonly usernameInput = By.id("user-name");
-  private readonly passwordInput = By.id("password");
-  private readonly loginButton = By.id("login-button");
+  private readonly usernameInput = By.id('user-name');
+  private readonly passwordInput = By.id('password');
+  private readonly loginButton = By.id('login-button');
 
   constructor(driver: WebDriver) {
     super(driver);

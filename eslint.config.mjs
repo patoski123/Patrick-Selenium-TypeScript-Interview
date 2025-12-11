@@ -29,8 +29,29 @@ export default tseslint.config(
             'node_modules/**',
             'coverage/**',
             '*.config.{js,mjs,cjs}',
-            '.cucumber/**'
+            'cucumber.js'
         ]
+    },
+
+    // ⭐ NEW: JavaScript config files - NO type-checking
+    {
+        files: ['**/*.js', '**/*.mjs', '**/*.cjs'],
+        languageOptions: {
+            sourceType: 'module',
+            ecmaVersion: 2022
+        },
+        rules: {
+            'no-console': 'off',
+            // Disable all TypeScript-specific rules for JS files
+            '@typescript-eslint/await-thenable': 'off',
+            '@typescript-eslint/no-floating-promises': 'off',
+            '@typescript-eslint/no-misused-promises': 'off',
+            '@typescript-eslint/require-await': 'off',
+            '@typescript-eslint/no-unsafe-assignment': 'off',
+            '@typescript-eslint/no-unsafe-member-access': 'off',
+            '@typescript-eslint/no-unsafe-call': 'off',
+            '@typescript-eslint/no-unsafe-return': 'off'
+        }
     },
 
     // TypeScript files configuration (main rules)

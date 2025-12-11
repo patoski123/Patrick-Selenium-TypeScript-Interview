@@ -144,7 +144,7 @@ This approach:
 // Simplified pseudocode
 const prices = await this.getAllPrices();
 const sorted = prices.sort((a, b) => b.price - a.price);
-const selectedItem = this.selectByPosition(sorted, "highest");
+const selectedItem = this.selectByPosition(sorted, 'highest');
 ```
 
 ---
