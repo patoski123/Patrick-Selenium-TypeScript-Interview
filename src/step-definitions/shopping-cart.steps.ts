@@ -9,7 +9,7 @@
 // import { config } from '../utils/config';
 // // Set default timeout for steps
 // setDefaultTimeout(30000);
-//
+
 // Before(async function (this: CustomWorld) {
 //   const driver = await this.initDriver();
 //
@@ -144,7 +144,6 @@
 
 import { Given, Then, When, setDefaultTimeout } from "@cucumber/cucumber";
 import { expect } from "chai";
-
 
 import { type PricePosition } from "../pages/ProductsPage";
 import { config } from "../utils/config";
