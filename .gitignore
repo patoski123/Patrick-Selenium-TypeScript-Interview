@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build output
+dist/
+
+# Reports
+reports/
+*.html
+*.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+
+# Environment variables (don't commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Environment files (don't commit secrets!)
+.env
+.env.local
+.env.*.local
+
+# But DO commit the example
+!.env.example
+.env
+.env.local
